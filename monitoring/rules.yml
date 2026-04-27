@@ -1,0 +1,24 @@
+groups:
+  - name: ml_service_alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(inference_requests_total{status=~"5.."}[1m])) 
+          / 
+          sum(rate(inference_requests_total[1m])) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected at ml-service"
+          description: "System errors account for more than 10% of total requests in the last 1 minute."
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95, sum(rate(inference_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow model response detected"
+          description: "95th percentile of inference requests are taking more than 0.5 seconds to process."
